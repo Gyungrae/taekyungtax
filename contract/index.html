@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>태경세무회계 전자계약</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--ink:#1d2433;--sub:#5b6475;--line:#d9dee7;--bg:#f4f6f9;--accent:#1f4e8c;--accent-weak:#e8eff9;--err:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-text-size-adjust:100%}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px}
+header .brand{font-weight:700;font-size:18px}
+header .desc{color:var(--sub);font-size:14px;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.steps{display:flex;gap:6px;margin:4px 0 16px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--sub)}
+.steps span.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps span.done{background:var(--accent-weak);color:var(--accent);border-color:var(--accent-weak)}
+section.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;display:none}
+section.card.on{display:block}
+h2{font-size:19px;margin:0 0 4px}
+.lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+label.f{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label.f small{font-weight:400;color:var(--sub)}
+input[type=text],input[type=tel],input[type=email],select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[readonly]{background:#f2f4f7;color:var(--sub)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.doc{border:1px solid var(--line);border-radius:8px;padding:16px;max-height:340px;overflow:auto;font-size:14px;background:#fcfcfd}
+.doc h3{text-align:center;font-size:17px;margin:4px 0 12px}
+.doc p{margin:0 0 8px}
+.doc .art{margin:0 0 8px}
+.doc table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:13px}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.doc th{background:#f3f5f8;width:28%;font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}
+.radios input{accent-color:var(--accent);width:18px;height:18px}
+.consent{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px}
+.consent .t{font-weight:600;font-size:15px;margin-bottom:8px}
+.sigwrap{margin-top:16px}
+.sigbox{position:relative;border:1.5px dashed #9aa5b8;border-radius:8px;background:#fff;height:170px;touch-action:none}
+.sigbox canvas{width:100%;height:100%;display:block;border-radius:8px}
+.sigbox .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a3acbb;pointer-events:none;font-size:15px}
+.sigtools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:8px;padding:13px 18px;font-size:16px;font-weight:600;background:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.sm{padding:7px 12px;font-size:14px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.nav .btn{flex:1}
+.err{color:var(--err);font-size:13px;margin-top:6px;min-height:1em}
+.summary{font-size:14px}
+.summary table{width:100%;border-collapse:collapse}
+.summary td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.summary td:first-child{color:var(--sub);width:38%}
+.notice{background:var(--accent-weak);border-radius:8px;padding:12px 14px;font-size:13px;color:#24406b;margin-top:12px}
+.done-box{text-align:center;padding:24px 8px}
+.done-box .big{font-size:20px;font-weight:700;margin-bottom:6px}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:10px 0 30px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* admin */
+#admin{display:none}
+#admin.on{display:block}
+#admin textarea{width:100%;font:inherit;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:8px;min-height:80px}
+/* print render area: A4 at 96dpi = 794 x 1123 */
+#render{position:fixed;left:-20000px;top:0;width:794px;background:#fff}
+.a4{width:794px;min-height:1123px;padding:56px 64px;background:#fff;color:#111;font-family:Pretendard,"Malgun Gothic",sans-serif;font-size:13px;line-height:1.65}
+.a4 h1{text-align:center;font-size:22px;letter-spacing:4px;margin:0 0 22px}
+.a4 h1.sm{font-size:19px;letter-spacing:1px}
+.a4 p{margin:0 0 7px}
+.a4 table{border-collapse:collapse;width:100%;margin:6px 0 12px}
+.a4 th,.a4 td{border:1px solid #555;padding:5px 8px;vertical-align:middle;text-align:left;font-size:12.5px}
+.a4 th{background:#f0f0f0;font-weight:600;white-space:nowrap}
+.a4 .u{display:inline-block;min-width:110px;border-bottom:1px solid #111;text-align:center;padding:0 6px;font-weight:600}
+.a4 .center{text-align:center}
+.a4 .right{text-align:right}
+.a4 .sig{height:52px;vertical-align:middle}
+.a4 .sigimg{height:52px;vertical-align:middle}
+.a4 .box{display:inline-block;width:12px;height:12px;border:1px solid #111;vertical-align:-1px;text-align:center;line-height:10px;font-size:11px;font-weight:700}
+.a4 .small{font-size:11.5px}
+.a4.dense{padding:34px 44px;font-size:11.5px;line-height:1.5}
+.a4.dense h1{margin-bottom:12px}
+.a4.dense th,.a4.dense td{font-size:11px;padding:3px 6px;line-height:1.45}
+.a4.dense p{margin:0 0 5px}
+.a4.dense table{margin:4px 0 8px}
+.a4.dense .sigimg{height:40px}
+.a4.tight{padding:44px 56px;line-height:1.55}
+.a4 .stamp{margin-top:18px;font-size:10.5px;color:#555;border-top:1px solid #bbb;padding-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">태경세무회계 전자계약</div>
+  <div class="desc">세무대리 계약 · 개인정보 동의 · 기장료 자동이체 신청을 한 번에 진행합니다.</div>
+</header>
+
+<main>
+  <!-- ===== 사무실용: 납세자별 링크 만들기 (?admin=1) ===== -->
+  <section id="admin" class="card">
+    <h2>납세자별 링크 만들기 (사무실용)</h2>
+    <p class="lead">납세자 기본정보와 월 기장료를 넣으면 그 납세자에게 보낼 링크가 만들어집니다. 여기서 넣은 값은 납세자 화면에서 고칠 수 없습니다.</p>
+    <label class="f">의뢰인 상호 <small>(개업 전이면 성명)</small></label>
+    <input type="text" id="a_name" placeholder="예: 동탄상사">
+    <div class="row2">
+      <div><label class="f">대표자 성명</label><input type="text" id="a_ceo"></div>
+      <div><label class="f">사업자등록번호 <small>(개업 전이면 생년월일 6자리)</small></label><input type="tel" id="a_bizno" inputmode="numeric" placeholder="000-00-00000"></div>
+    </div>
+    <label class="f">사업장 주소</label>
+    <input type="text" id="a_addr">
+    <label class="f">휴대전화</label>
+    <input type="tel" id="a_phone" inputmode="tel" placeholder="010-0000-0000">
+    <div class="row2">
+      <div><label class="f">월 기장료 <small>(부가세 별도, 원)</small></label><input type="tel" id="a_fee" inputmode="numeric" placeholder="예: 150000"></div>
+      <div><label class="f">자동이체 납부일</label>
+        <select id="a_day"><option value="">납세자가 선택</option><option>10</option><option>20</option><option>30</option></select></div>
+    </div>
+    <label class="f">메모 <small>(사무실 기록용, 시트에만 저장)</small></label>
+    <input type="text" id="a_memo" placeholder="예: 담당 김OO">
+    <div class="nav"><button class="btn" id="a_make">링크 만들기</button></div>
+    <label class="f">생성된 링크</label>
+    <textarea id="a_out" readonly></textarea>
+    <div class="sigtools"><button class="btn ghost sm" id="a_copy">복사</button></div>
+  </section>
+
+  <div id="app">
+  <div class="steps" id="steps">
+    <span data-s="0">1 기본정보</span><span data-s="1">2 세무대리 계약서</span><span data-s="2">3 개인정보 동의</span><span data-s="3">4 자동이체 신청</span><span data-s="4">5 확인·제출</span>
+  </div>
+
+  <!-- STEP 0 기본정보 -->
+  <section class="card" data-step="0">
+    <h2>기본정보</h2>
+    <p class="lead">계약서와 동의서에 들어갈 정보입니다.</p>
+    <label class="f">상호 <small>(개업 전이면 성명)</small></label>
+    <input type="text" id="name" autocomplete="organization">
+    <div class="row2">
+      <div><label class="f">대표자 성명</label><input type="text" id="ceo" autocomplete="name"></div>
+      <div><label class="f">사업자등록번호 <small>(개업 전이면 생년월일 6자리)</small></label><input type="tel" id="bizno" inputmode="numeric" placeholder="000-00-00000"></div>
+    </div>
+    <label class="f">사업장 주소</label>
+    <input type="text" id="addr" autocomplete="street-address">
+    <div class="row2">
+      <div><label class="f">휴대전화</label><input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+      <div><label class="f">이메일 <small>(선택)</small></label><input type="email" id="email" autocomplete="email"></div>
+    </div>
+    <label class="f">월 기장료 <small>(부가세 별도)</small></label>
+    <input type="tel" id="fee" inputmode="numeric">
+    <div class="hp"><label>website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="err" id="err0"></div>
+    <div class="nav"><button class="btn" data-next>다음</button></div>
+  </section>
+
+  <!-- STEP 1 계약서 -->
+  <section class="card" data-step="1">
+    <h2>세무대리 계약서</h2>
+    <p class="lead">계약 내용을 끝까지 읽고 서명해 주세요.</p>
+    <div class="doc" id="doc_contract"></div>
+    <label class="chk"><input type="checkbox" id="c_read"> 위 계약서 내용을 모두 읽고 이해하였으며 이에 동의합니다.</label>
+    <div class="sigwrap"><label class="f">위임자(갑) 서명</label>
+      <div class="sigbox"><canvas id="sig1"></canvas><div class="ph">여기에 서명해 주세요</div></div>
+      <div class="sigtools"><button class="btn ghost sm" data-clear="sig1">다시 쓰기</button></div>
+    </div>
+    <div class="err" id="err1"></div>
+    <div class="nav"><button class="btn ghost" data-prev>이전</button><button class="btn" data-next>다음</button></div>
+  </section>
+
+  <!-- STEP 2 개인정보 -->
+  <section class="card" data-step="2">
+    <h2>개인(세무ㆍ회계)정보 수집ㆍ이용ㆍ제공 동의서</h2>
+    <p class="lead">각 항목의 동의 여부를 선택하고 서명해 주세요.</p>
+    <div class="doc" id="doc_privacy"></div>
+    <div class="consent"><div class="t">1. 수집ㆍ이용에 관한 사항</div>
+      <div class="radios"><label><input type="radio" name="p1" value="Y"> 동의함</label><label><input type="radio" name="p1" value="N"> 동의하지 않음</label></div></div>
+    <div class="consent"><div class="t">2. 제공에 관한 사항</div>
+      <div class="radios"><label><input type="radio" name="p2" value="Y"> 동의함</label><label><input type="radio" name="p2" value="N"> 동의하지 않음</label></div></div>
+    <label class="chk"><input type="checkbox" id="p_read"> 본인은 개인정보 수집ㆍ이용ㆍ제공에 관한 설명을 자세히 들었으며, 본 동의서의 내용을 정확히 이해하였습니다.</label>
+    <div class="sigwrap"><label class="f">동의인 서명</label>
+      <div class="sigbox"><canvas id="sig2"></canvas><div class="ph">여기에 서명해 주세요</div></div>
+      <div class="sigtools"><button class="btn ghost sm" data-clear="sig2">다시 쓰기</button><button class="btn ghost sm" data-copy="sig1:sig2">계약서 서명과 같게</button></div>
+    </div>
+    <div class="err" id="err2"></div>
+    <div class="nav"><button class="btn ghost" data-prev>이전</button><button class="btn" data-next>다음</button></div>
+  </section>
+
+  <!-- STEP 3 자동이체 -->
+  <section class="card" data-step="3">
+    <h2>효성CMS 자동이체 신청</h2>
+    <p class="lead">기장료를 출금할 계좌 정보를 입력해 주세요. 출금 계좌의 예금주 기준으로 적어 주세요.</p>
+    <div class="row2">
+      <div><label class="f">매월 납부금액 <small>(부가세 포함)</small></label><input type="text" id="amt" readonly></div>
+      <div><label class="f">납부일</label>
+        <div class="radios" id="dayradios"><label><input type="radio" name="day" value="10"> 10일</label><label><input type="radio" name="day" value="20"> 20일</label><label><input type="radio" name="day" value="30"> 30일</label></div></div>
+    </div>
+    <label class="f">결제사명 (은행)</label>
+    <select id="bank">
+      <option value="">선택</option>
+      <option>국민</option><option>우리</option><option>신한</option><option>농협</option><option>하나</option><option>SC</option><option>기업</option><option>씨티</option><option>산업</option><option>새마을</option><option>부산</option><option>대구</option><option>경남</option><option>광주</option><option>전북</option><option>제주</option><option>수협</option><option>신협</option><option>우체국</option><option>삼성증권</option>
+      <option value="__etc">기타 (직접 입력)</option>
+    </select>
+    <input type="text" id="bank_etc" placeholder="은행명 직접 입력" style="display:none;margin-top:8px">
+    <div class="row2">
+      <div><label class="f">결제자명 <small>(예금주 / 법인명)</small></label><input type="text" id="holder"></div>
+      <div><label class="f">계좌번호 <small>(숫자만)</small></label><input type="tel" id="acct" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">예금주 생년월일 <small>(법인: 사업자등록번호)</small></label><input type="tel" id="hbirth" inputmode="numeric" placeholder="YYMMDD 또는 사업자번호"></div>
+      <div><label class="f">결제자 휴대전화</label><input type="tel" id="hphone" inputmode="tel" placeholder="010-0000-0000"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="samePayer" checked> 신청인과 예금주(결제인)가 같습니다.</label>
+
+    <div class="doc" id="doc_cms" style="margin-top:14px"></div>
+    <div class="consent"><div class="t">개인정보 수집 및 이용 동의</div>
+      <div class="radios"><label><input type="radio" name="m1" value="Y"> 동의함</label><label><input type="radio" name="m1" value="N"> 동의하지 않음</label></div>
+      <div class="t" style="margin-top:10px;font-weight:500;font-size:14px">고유식별정보 처리 <small style="color:var(--sub)">(휴대/유선전화 결제에 한함)</small></div>
+      <div class="radios"><label><input type="radio" name="m1u" value="Y"> 동의함</label><label><input type="radio" name="m1u" value="N"> 동의하지 않음</label></div></div>
+    <div class="consent"><div class="t">개인정보 제3자 제공 동의</div>
+      <div class="radios"><label><input type="radio" name="m2" value="Y"> 동의함</label><label><input type="radio" name="m2" value="N"> 동의하지 않음</label></div></div>
+    <label class="chk"><input type="checkbox" id="m_read"> 신청인(예금주)은 신청정보, 금융거래정보 등 개인정보의 수집·이용 및 제3자 제공에 동의하며 상기와 같이 효성CMS 자동이체를 신청합니다.</label>
+
+    <div class="sigwrap"><label class="f">신청인 서명</label>
+      <div class="sigbox"><canvas id="sig3"></canvas><div class="ph">여기에 서명해 주세요</div></div>
+      <div class="sigtools"><button class="btn ghost sm" data-clear="sig3">다시 쓰기</button><button class="btn ghost sm" data-copy="sig1:sig3">계약서 서명과 같게</button></div>
+    </div>
+    <div class="sigwrap" id="payerSigWrap" style="display:none"><label class="f">결제인(예금주) 서명 <small>— 출금통장에 사용하는 서명</small></label>
+      <div class="sigbox"><canvas id="sig4"></canvas><div class="ph">예금주가 직접 서명해 주세요</div></div>
+      <div class="sigtools"><button class="btn ghost sm" data-clear="sig4">다시 쓰기</button></div>
+    </div>
+    <div class="notice">효성에프엠에스㈜ 및 금융기관은 결제자 휴대전화번호로 자동이체 동의 사실을 문자로 알려드립니다.</div>
+    <div class="err" id="err3"></div>
+    <div class="nav"><button class="btn ghost" data-prev>이전</button><button class="btn" data-next>다음</button></div>
+  </section>
+
+  <!-- STEP 4 확인 -->
+  <section class="card" data-step="4">
+    <h2>확인 및 제출</h2>
+    <p class="lead">아래 내용을 확인한 뒤 제출해 주세요. 제출하면 서명된 문서 3종이 PDF로 만들어져 태경세무회계에 전달됩니다.</p>
+    <div class="summary" id="summary"></div>
+    <div class="err" id="err4"></div>
+    <div class="nav"><button class="btn ghost" data-prev>이전</button><button class="btn" id="submit">제출하기</button></div>
+  </section>
+
+  <!-- DONE -->
+  <section class="card" data-step="5">
+    <div class="done-box">
+      <div class="big">제출이 완료되었습니다</div>
+      <p class="lead">태경세무회계에 계약서와 동의서가 전달되었습니다.<br>보관용 사본은 아래 버튼으로 내려받을 수 있습니다.</p>
+      <button class="btn" id="dl">서명본 PDF 내려받기</button>
+    </div>
+  </section>
+  </div>
+
+  <footer>태경세무회계 세무사 김경래 · 경기도 화성시 동탄구 동탄대로 683, 330호 · 사업자등록번호 895-43-00633</footer>
+</main>
+
+<div id="render"></div>
+
+<script>
+/* ================= 설정 (사무실에서 수정) ================= */
+const CONFIG = {
+  // Apps Script 웹 앱 배포 후 받은 URL을 넣으세요. 비워 두면 '미리보기 모드'(서버 전송 없이 PDF만 생성)로 동작합니다.
+  ENDPOINT: "",
+  // 개인정보 동의서 '제휴중인 회사' 칸 — 양식 원문은 "CMS-한길TIS, 기타(  )"
+  PARTNER_CMS: "CMS-한길TIS",
+  PARTNER_ETC: "",
+  // 세무회계프로그램 유지보수 회사 — 체크할 항목 (양식 원문 4개 중) / 기타 이름
+  PROGRAM_CHECK: [],            // 예: ["더존 아이플러스"]
+  PROGRAM_ETC: "",              // 예: "세무사랑Pro(한국세무사회전산법인)"
+  CONTRACT_YEARS: 3
+};
+/* ========================================================== */
+
+const $ = s => document.querySelector(s);
+const OFFICE = {name:"태경세무회계", ceo:"김경래", ceoSp:"김 경 래", bizno:"895-43-00633",
+  addrContract:"경기도 화성시 동탄구 동탄대로 683, 330호",
+  addrCms:"경기도 화성시 동탄대로 683, 330호(영천동, SH스퀘어2)"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won = n => (n||n===0) ? Number(n).toLocaleString("ko-KR") : "";
+const digits = s => String(s||"").replace(/\D/g,"");
+
+/* ---------- 링크 파라미터 ---------- */
+function b64uEnc(obj){const s=unescape(encodeURIComponent(JSON.stringify(obj)));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function b64uDec(t){try{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return JSON.parse(decodeURIComponent(escape(atob(t))));}catch(e){return null;}}
+const params = new URLSearchParams(location.search);
+const preset = params.get("c") ? (b64uDec(params.get("c"))||{}) : {};
+
+/* ---------- 관리자 링크 생성 ---------- */
+if(params.get("admin")==="1"){
+  $("#admin").classList.add("on"); $("#app").style.display="none";
+  $("#a_make").onclick=()=>{
+    const o={n:$("#a_name").value.trim(), c:$("#a_ceo").value.trim(), b:$("#a_bizno").value.trim(), a:$("#a_addr").value.trim(), p:$("#a_phone").value.trim(),
+             f:digits($("#a_fee").value), d:$("#a_day").value, m:$("#a_memo").value.trim()};
+    const miss=[];
+    if(!o.n)miss.push("상호"); if(!o.c)miss.push("대표자 성명");
+    const bz=digits(o.b); if(!(bz.length===10||bz.length===6))miss.push("사업자등록번호(10자리 또는 생년월일 6자리)");
+    if(!o.a)miss.push("사업장 주소"); if(digits(o.p).length<10)miss.push("휴대전화"); if(!o.f)miss.push("월 기장료");
+    if(miss.length){alert("확인해 주세요: "+miss.join(", "));return;}
+    if(bz.length===10)o.b=bz.slice(0,3)+"-"+bz.slice(3,5)+"-"+bz.slice(5);
+    const base=location.origin+location.pathname;
+    $("#a_out").value=base+"?c="+b64uEnc(o);
+  };
+  $("#a_copy").onclick=()=>{navigator.clipboard.writeText($("#a_out").value).then(()=>alert("복사했습니다."));};
+}
+
+/* ---------- 상태 ---------- */
+const today = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
+const Y=today.getFullYear(), M=today.getMonth()+1, D=today.getDate();
+const lockField=(id,val)=>{ if(val){ const el=$(id); el.value=val; el.readOnly=true; } };
+lockField("#name",preset.n); lockField("#ceo",preset.c); lockField("#bizno",preset.b); lockField("#addr",preset.a); lockField("#phone",preset.p);
+if(preset.n||preset.c){ const lead=document.querySelector('[data-step="0"] .lead'); lead.textContent="태경세무회계에서 기재한 정보입니다. 내용이 다르면 사무실로 연락해 주세요. 이메일만 직접 입력하실 수 있습니다(선택)."; }
+if(preset.f){ $("#fee").value=won(preset.f); $("#fee").readOnly=true; }
+if(preset.d){ document.querySelectorAll('input[name=day]').forEach(r=>{ if(r.value===String(preset.d)) r.checked=true; else r.disabled=true; }); }
+
+function V(){ // 현재 입력값
+  const bankSel=$("#bank").value;
+  const fee=Number(digits($("#fee").value))||0;
+  return {
+    name:$("#name").value.trim(), ceo:$("#ceo").value.trim(), bizno:$("#bizno").value.trim(),
+    addr:$("#addr").value.trim(), phone:$("#phone").value.trim(), email:$("#email").value.trim(),
+    fee, amt: Math.round(fee*1.1),
+    day:(document.querySelector('input[name=day]:checked')||{}).value||"",
+    bank: bankSel==="__etc" ? $("#bank_etc").value.trim() : bankSel,
+    holder:$("#holder").value.trim(), acct:digits($("#acct").value), hbirth:$("#hbirth").value.trim(),
+    hphone:$("#hphone").value.trim(), samePayer:$("#samePayer").checked,
+    p1:(document.querySelector('input[name=p1]:checked')||{}).value||"",
+    p2:(document.querySelector('input[name=p2]:checked')||{}).value||"",
+    m1:(document.querySelector('input[name=m1]:checked')||{}).value||"",
+    m1u:(document.querySelector('input[name=m1u]:checked')||{}).value||"",
+    m2:(document.querySelector('input[name=m2]:checked')||{}).value||"",
+    memo: preset.m||""
+  };
+}
+
+/* ---------- 문서 본문 (양식 원문) ---------- */
+function contractBody(v){
+  return `
+<p>의뢰인 ( <b>${esc(v.name)||"　　　　"}</b> ) 을(를) “갑”이라 하고 수임자 태경세무회계(대표: 김경래)를 “을” 이라 하여 다음과 같이 계약을 체결한다.</p>
+<p class="art"><b>제1조 (업무)</b> “갑”은 “을”에게 다음 각호의 업무에 대한 사항을 위임한다.<br>1. 기장대리업무<br>2. 부가가치세,종합소득세, 법인세,원천세 세무신고업무<br>3. 결산서 및 세무조정계산서 작성업무</p>
+<p class="art"><b>제2조 (계약기간)</b> 본 계약의 유효기간은 계약일로부터 ${CONFIG.CONTRACT_YEARS}년간으로하고 해약의 상호통보가 없는 경우에는 계속 유효한 것으로 한다.</p>
+<p class="art"><b>제3조 (업무상 협조와 자료제공)</b> “갑”은 “을”이 수행하는 업무에 적극 협조하여야 하며 업무상 필요하다고 인정되는 자료의 제시를 요청하는 경우에는 관련자료를 신속, 정확하게 “을”에게 제공하여야 하고 “을”은 제공받은 자료에 의거 신의 성실하게 업무를 수행하여야 한다.</p>
+<p class="art"><b>제4조 (세무기장보수)</b> 기장대리 및 부가가치세, 종합소득세, 원천세 세무신고 업무 관련보수는 월( <b>${v.fee?won(v.fee):"　　　　"}</b> )원으로 하고, 매월 말일까지 지급하기로 한다. (부가세 별도)</p>
+<p class="art"><b>제5조 (세무조정보수)</b> 결산서 및 세무조정계산서 작성업무 관련 보수는 세무대리 보수 기준표를 참고하여 결정되나, 업무난이도 등에 따라 달라질 수 있으며, “을”이 보수를 청구한 날로부터 3개월 이내에 결제가 이루어지지 않으면, “을”은 “갑” 명의의 계좌에서 “갑”이 미지급한 보수만큼 출금할 수 있다.</p>
+<p class="art"><b>제6조 (연대보증)</b> “갑”이 법인일 경우, 법인의 사업자등록증상 대표자에게 “갑”이 미지급한 보수에 대해 연대하여 상환의무를 부여한다.</p>
+<p class="art"><b>제7조 (배상 한도)</b> “을”의 배상 한도는 세무기장보수와 세무조정보수의 연간 합계 금액으로 한다.</p>
+<p class="art"><b>제8조 (해약)</b> “갑” 또는 “을”이 사정에 의해 본 계약을 해약하고자 할 때는 최소한 3개월 전에 서면으로 상대방에게 그 뜻을 통지하여야 한다.</p>
+<p class="art"><b>제9조 (해약의 책임)</b> “갑”의 사정에 의해 본 계약이 해지될 경우 해약 이후에 야기되는 세무 등 모든 문제에 대하여 을은 그 책임을 지지 아니한다.</p>
+<p class="art"><b>제10조 (업무수행의 불능)</b> 갑이 제공한 자료의 불비 및 사실과 다른 자료의 제시등의 사유로 본 계약 업무 수행이 불가능할 경우에 발생하는 문제에 대하여는 을은 그 책임을 지지 아니한다. 이러한 경우에도 갑은 월 정액을 지불하여야 한다.</p>
+<p class="art"><b>제11조 (상호합의)</b> 본 계약에 명시되지 아니한 사항은 상호합의에 의하여 정하고 일반적으로 인정된 상 관행에 의한다.</p>`;
+}
+function box(on){return `<span class="box">${on?"✓":""}</span>`;}
+function privacyBody(v, a4){
+  const prog=["더존 아이플러스","뉴젠 리버스알파","키컴 세무명인"];
+  const progTxt = prog.map(p=>`${box(CONFIG.PROGRAM_CHECK.includes(p))}${p}`).join(", ")+`, ${box(!!CONFIG.PROGRAM_ETC)}기타( ${esc(CONFIG.PROGRAM_ETC)} )`;
+  const yn = (x)=> a4 ? `<td class="center" style="width:90px">${box(x==="Y")} 동의함<br>${box(x==="N")} 동의안함</td>` : "";
+  const rs = a4 ? ` rowspan="4"` : "";
+  return `
+<p>위 ‘갑’은 ‘을’과의 업무 수임계약과 관련하여 ‘을’이 ‘갑’의 개인(세무ㆍ회계)정보를 수집ㆍ이용하거나 제3자에게 제공하고자 하는 경우에는「개인정보 보호법」 제15조, 제17조에 따라 본인의 동의를 얻어야 합니다. 이에 본인은 ‘을’이 아래의 내용과 같이 본인의 개인(세무ㆍ회계)정보를 수집, 이용 또는 제공하는 것에 동의합니다.</p>
+<p><b>1. 수집ㆍ이용에 관한 사항</b></p>
+<table>
+<tr><th>수집ㆍ이용 목적</th><td>￭ 위임 업무의 설정ㆍ유지ㆍ이행ㆍ관리<br>￭ 법령상 의무이행<br>￭ 세무사 업무수행에 대한 감리, 실적회비 납부</td>${a4?`<td class="center"${rs} style="width:90px">${box(v.p1==="Y")} 동의함<br>${box(v.p1==="N")} 동의안함</td>`:""}</tr>
+<tr><th>수집ㆍ이용할 항목</th><td>￭ 개인식별정보 : 성명, 주민등록번호, 직업, 주소, 전자우편주소, 전화번호 등 연락처<br>￭ 세무ㆍ회계정보 : 세무신고 관련 자료 및 계정별 회계데이터</td></tr>
+<tr><th>보유ㆍ이용 기간</th><td>￭ 계약 및 해지에 관한 기록은 5년이며, 기타, 신고 등 자료는 법령이 정한 기간까지임.</td></tr>
+<tr><th>동의를 거부할 권리 및 거부시 불이익</th><td>￭ 위 개인(세무ㆍ회계)정보의 수집ㆍ이용에 관한 동의는 수임 계약의 체결 및 이행을 위하여 필수적이므로, 위 사항에 동의하셔야만 수임 및 신고업무 수행이 가능하며, 거부시 수임계약 체결 및 이행이 불가합니다.</td></tr>
+</table>
+<p><b>2. 제공에 관한 사항</b></p>
+<table>
+<tr><th>제공받는 자</th><td>￭ 국세청 등 위임 사무와 직접 관련된 관공서 및 지자체, 공공기관 등<br>￭ 세무사법(제18조)에 의해 설립된 한국세무사회<br>￭ 수탁업체 및 제휴업체 등에 대한 제공<br>　• 당사와 수임사무 처리를 위해 제휴중인 회사<br>　　【 ${esc(CONFIG.PARTNER_CMS)}, 기타( ${esc(CONFIG.PARTNER_ETC)} ) 】<br>　• 당사가 사용중인 세무회계프로그램의 유지보수 회사<br>　　【 ${progTxt} 】<br>※ 수탁업체 및 제휴업체 등에게 개인(세무ㆍ회계)정보를 제공할 경우 업무수행에 필요한 최소한의 필요 정보만을 제공합니다.</td>${a4?`<td class="center" rowspan="5" style="width:90px">${box(v.p2==="Y")} 동의함<br>${box(v.p2==="N")} 동의안함</td>`:""}</tr>
+<tr><th>제공받는 자의 이용 목적</th><td>￭ 국세청 등 위임 업무 관련 관공서 및 공공기관 : 세무신고 및 수임업무 이행<br>￭ 세무사법 제18조에 의해 설립된 한국세무사회 : 정보집중기관으로 본 세무사의 감리업무 적격심사 및 실적회비 환산 등의 판단 자료로 활용<br>￭ 수탁업체 및 제휴업체에 대한 제공 : 수임 업무의 설정∙유지∙이행∙관리 등에 필요한 경우로서 위탁 및 제휴한 업무의 수행</td></tr>
+<tr><th>제공할 개인정보<br>(세무ㆍ회계)</th><td>￭ 국세청 등 위임 업무 관련 관공서 및 공공기관 : 개인식별정보, 세무ㆍ회계정보<br>￭ 세무사법 제18조에 의해 설립된 한국세무사회 : 개인식별정보, 세무ㆍ회계정보, 세무사의 보수액 및 수임금액<br>￭ 수탁업체 및 제휴 업체 등에 대한 제공 : 수집ㆍ이용에 동의한 정보 중 위탁 및 제휴업무 목적달성을 위해 필요한 정보에 한하며, 다른 목적에는 이용하지 않음</td></tr>
+<tr><th>보유ㆍ이용 기간</th><td>￭ 개인(세무ㆍ회계) 정보는 제공된 날로부터 동의 철회시 또는 제공된 목적을 달성할 때까지 보유ㆍ이용 됩니다. 동의 철회 또는 제공된 목적 달성 후에는 위에 기재된 이용목적과 관련된 감리, 실적회비 납부, 민원처리, 법령상 의무이행을 위하여 필요한 범위 내에서만 보유ㆍ이용됩니다.</td></tr>
+<tr><th>동의를 거부할 권리 및 거부시 불이익</th><td>￭ 위 정보 제공에 관한 동의는 계약의 체결 및 이행을 위하여 필수적이므로 위 사항에 동의하셔야만 수임 및 신고 업무 수행이 가능하며, 거부시 수임계약 체결 및 이행이 불가합니다.</td></tr>
+</table>`;
+}
+function cmsBody(v, a4){
+  const ck=(x,val)=>box(x===val);
+  return `
+<table>
+<tr><th>개인정보 수집 및<br>이용 동의</th><td class="small">
+◇ 개인정보 수집 및 이용 동의 ◇<br>
+◆ 수집 및 이용목적 : 효성CMS 자동이체를 통한 요금 수납<br>
+◆ 수집항목 : (개인정보) 성명, 생년월일, 연락처, 결제사명, 결제자명, 계좌번호, 카드번호, 유효기간, 휴대/유선전화번호<br>
+　(고유식별정보) 주민등록번호, 단 휴대/유선전화결제에 한함 ${a4?`(고유식별정보 처리: ${ck(v.m1u,"Y")}동의함 ${ck(v.m1u,"N")}동의하지 않음)`:""}<br>
+◆ 보유 및 이용기간 : 수집/이용 동의일부터 자동이체 종료일(해지일)까지<br>
+신청자는 개인정보의 수집 및 이용을 거부할 수 있습니다. 단, 거부 시 자동이체 신청이 처리되지 않습니다
+${a4?`<div class="right">${ck(v.m1,"Y")} 동의함　${ck(v.m1,"N")} 동의하지 않음</div>`:""}</td></tr>
+<tr><th>개인정보<br>제3자 제공동의</th><td class="small">
+◇ 개인정보 제3자 제공 동의 ◇<br>
+◆ 개인정보를 제공받는 자: 효성에프엠에스㈜, 금융기관(하단 신청가능은행 참조), 통신사(SKT, KT LGU+, CJ헬로비전), 카드사(BC, 국민, 외환, 삼성, 신한, 롯데, 하나SK, 현대 등), 결제대행사(KG이니시스, KCP) 등, 자세한 내용은 홈페이지 게시 ( www.efnc.co.kr / 제휴사 소개 메뉴 내 )<br>
+◆ 개인정보를 제공받는 자의 이용 목적: 자동이체서비스 제공 및 자동이체 동의 사실 통지<br>
+◆ 제공하는 개인정보의 항목<br>　(개인정보) 성명, 생년월일, 연락처, 결제사명, 결제자명, 계좌번호, 카드번호, 유효기간, 휴대/유선전화번호<br>　(고유식별정보) 주민등록번호, 단 휴대/유선전화결제에 한함.<br>
+◆ 개인정보를 제공받는자의 개인정보 보유 및 이용기간: 동의일부터 자동이체의 종료일(해지일)까지. 단, 관계 법령에 의거 일정기간 동안 보관<br>
+◆ 신청자는 개인정보에 대해 수납업체가 제 3자에 제공하는 것을 거부할 수 있습니다. 단, 거부 시 자동이체 신청이 처리되지 않습니다
+${a4?`<div class="right">${ck(v.m2,"Y")} 동의함　${ck(v.m2,"N")} 동의하지 않음</div>`:""}</td></tr>
+</table>
+<p class="small"># 자동이체 동의여부 통지 안내 : 효성에프엠에스㈜ 및 금융기관은 안전한 서비스의 제공을 위하여 결제자 휴대전화번호로 자동이체 동의 사실을 SMS(또는 LMS)로 통지합니다.</p>`;
+}
+const cmsFootnotes = `<p class="small" style="margin-top:10px">1. 신청인과 결제인이 다른 경우 반드시 결제인의 별도 서명을 받아야 하며 인감 또는 서명은 출금통장의 사용인감 또는 서명을 사용해야 합니다.<br>2. 기존 신청내용을 변경하고자 하는 경우에는 자동이체신청서를 신규로 작성하셔야 합니다.<br>3. 신청가능은행 : 국민, 우리, 신한, 농협, 하나, SC, 기업, 외환, 씨티, 산업, 새마을, 부산, 대구, 경남, 광주, 전북, 제주, 수협, 신협, 우체국, 동양증권, 삼성증권<br>4. 신청가능통신사 및 카드사 : 국내외 전 카드사 이용가능. 단, 선불카드, 공무원복지카드, 무기명법인카드는 사용 불가 / SKT, KT, LGU+, CJ헬로비전</p>`;
+
+function refreshDocs(){
+  const v=V();
+  $("#doc_contract").innerHTML=`<h3>세무대리 계약서</h3>`+contractBody(v);
+  $("#doc_privacy").innerHTML=`<h3>개인(세무ㆍ회계)정보 수집ㆍ이용ㆍ제공 동의서</h3>`+privacyBody(v,false);
+  $("#doc_cms").innerHTML=cmsBody(v,false);
+  $("#amt").value = v.fee ? won(v.amt)+" 원" : "";
+}
+
+/* ---------- 서명 패드 ---------- */
+const pads={};
+function makePad(id){
+  const cv=document.getElementById(id), ctx=cv.getContext("2d"), ph=cv.parentElement.querySelector(".ph");
+  const st={drawn:false,strokes:[]};
+  function size(){const r=cv.getBoundingClientRect(); if(!r.width)return; const dpr=Math.max(window.devicePixelRatio||1,2);
+    const keep=st.drawn?cv.toDataURL():null; cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#111";ctx.lineWidth=2.4;
+    if(keep){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height);im.src=keep;}}
+  let down=false,last=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);down=true;last=pt(e);ctx.beginPath();ctx.arc(last.x,last.y,1.1,0,Math.PI*2);ctx.fillStyle="#111";ctx.fill();st.drawn=true;ph.style.display="none";});
+  cv.addEventListener("pointermove",e=>{if(!down)return;e.preventDefault();const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+  const up=()=>{down=false;};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",up);
+  st.size=size;
+  st.clear=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();st.drawn=false;ph.style.display="";};
+  st.data=()=>st.drawn?trimmed(cv):null;
+  st.load=(url)=>{st.clear();const r=cv.getBoundingClientRect();const im=new Image();im.onload=()=>{const s=Math.min(r.width/im.width,r.height/im.height)*0.8;const w=im.width*s,h=im.height*s;ctx.drawImage(im,(r.width-w)/2,(r.height-h)/2,w,h);st.drawn=true;ph.style.display="none";};im.src=url;};
+  pads[id]=st; return st;
+}
+function trimmed(cv){ // 여백 잘라낸 PNG
+  const c=cv.getContext("2d"),w=cv.width,h=cv.height,d=c.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}}
+  if(x1<=x0)return null;const p=8;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w,x1+p);y1=Math.min(h,y1+p);
+  const o=document.createElement("canvas");o.width=x1-x0;o.height=y1-y0;o.getContext("2d").drawImage(cv,x0,y0,o.width,o.height,0,0,o.width,o.height);return o.toDataURL("image/png");
+}
+["sig1","sig2","sig3","sig4"].forEach(makePad);
+document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>pads[b.dataset.clear].clear());
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.copy.split(":");const u=pads[a].data();if(!u){alert("계약서 서명이 아직 없습니다.");return;}pads[c].load(u);});
+window.addEventListener("resize",()=>Object.values(pads).forEach(p=>p.size()));
+
+/* ---------- 단계 이동 ---------- */
+let step=0;
+function show(n){
+  step=n;
+  document.querySelectorAll("section.card[data-step]").forEach(s=>s.classList.toggle("on",Number(s.dataset.step)===n));
+  document.querySelectorAll("#steps span").forEach(s=>{const i=Number(s.dataset.s);s.classList.toggle("on",i===n);s.classList.toggle("done",i<n);});
+  if(n===5)$("#steps").style.display="none";
+  refreshDocs(); if(n===4)renderSummary();
+  requestAnimationFrame(()=>Object.values(pads).forEach(p=>p.size()));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function validate(n){
+  const v=V(); const e=[];
+  if(n===0){
+    if(!v.name)e.push("상호를 입력해 주세요.");
+    if(!v.ceo)e.push("대표자 성명을 입력해 주세요.");
+    const bz=digits(v.bizno); if(!(bz.length===10||bz.length===6))e.push("사업자등록번호 10자리(개업 전이면 생년월일 6자리)를 입력해 주세요.");
+    if(!v.addr)e.push("사업장 주소를 입력해 주세요.");
+    if(digits(v.phone).length<10)e.push("휴대전화 번호를 확인해 주세요.");
+    if(!v.fee)e.push("월 기장료가 비어 있습니다. 사무실에 문의해 주세요.");
+  }
+  if(n===1){ if(!$("#c_read").checked)e.push("계약서 동의에 체크해 주세요."); if(!pads.sig1.drawn)e.push("서명해 주세요."); }
+  if(n===2){ if(v.p1!=="Y"||v.p2!=="Y")e.push("두 항목 모두 동의하셔야 수임 계약이 가능합니다(양식 문구 기준)."); if(!$("#p_read").checked)e.push("확인란에 체크해 주세요."); if(!pads.sig2.drawn)e.push("서명해 주세요."); }
+  if(n===3){
+    if(!v.day)e.push("납부일을 선택해 주세요.");
+    if(!v.bank)e.push("은행을 선택해 주세요.");
+    if(!v.holder)e.push("예금주명을 입력해 주세요.");
+    if(v.acct.length<8||v.acct.length>16)e.push("계좌번호를 확인해 주세요.");
+    const hb=digits(v.hbirth); if(!(hb.length===6||hb.length===10))e.push("예금주 생년월일 6자리(법인은 사업자번호 10자리)를 입력해 주세요.");
+    if(digits(v.hphone).length<10)e.push("결제자 휴대전화 번호를 확인해 주세요.");
+    if(v.m1!=="Y"||v.m2!=="Y")e.push("자동이체 처리를 위해 수집·이용 및 제3자 제공에 동의가 필요합니다.");
+    if(!$("#m_read").checked)e.push("신청 확인란에 체크해 주세요.");
+    if(!pads.sig3.drawn)e.push("신청인 서명을 해 주세요.");
+    if(!v.samePayer&&!pads.sig4.drawn)e.push("결제인(예금주) 서명이 필요합니다.");
+  }
+  $("#err"+n).innerHTML=e.map(esc).join("<br>");
+  return e.length===0;
+}
+document.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>{if(validate(step))show(step+1);});
+document.querySelectorAll("[data-prev]").forEach(b=>b.onclick=()=>show(step-1));
+$("#bank").onchange=()=>{$("#bank_etc").style.display=$("#bank").value==="__etc"?"block":"none";};
+$("#samePayer").onchange=()=>{$("#payerSigWrap").style.display=$("#samePayer").checked?"none":"block";requestAnimationFrame(()=>pads.sig4.size());};
+$("#fee").addEventListener("input",()=>{if(!$("#fee").readOnly){const d=digits($("#fee").value);$("#fee").value=d?won(d):"";}});
+const autoFill=()=>{if(!$("#holder").value&&$("#ceo").value)$("#holder").value=$("#ceo").value; if(!$("#hphone").value&&$("#phone").value)$("#hphone").value=$("#phone").value;};
+document.querySelector('[data-step="0"] [data-next]').addEventListener("click",autoFill);
+autoFill();
+
+function maskAcct(a){return a.length>4? "*".repeat(a.length-4)+a.slice(-4):a;}
+function renderSummary(){
+  const v=V();
+  $("#summary").innerHTML=`<table>
+  <tr><td>상호 / 대표자</td><td>${esc(v.name)} / ${esc(v.ceo)}</td></tr>
+  <tr><td>사업자등록번호</td><td>${esc(v.bizno)}</td></tr>
+  <tr><td>월 기장료</td><td>${won(v.fee)}원 (부가세 별도)</td></tr>
+  <tr><td>자동이체</td><td>매월 ${esc(v.day)}일 · ${won(v.amt)}원 (부가세 포함)</td></tr>
+  <tr><td>출금 계좌</td><td>${esc(v.bank)} ${maskAcct(v.acct)} (${esc(v.holder)})</td></tr>
+  <tr><td>서명</td><td>계약서 ✓ · 개인정보 동의서 ✓ · 자동이체 신청서 ✓${v.samePayer?"":" · 예금주 ✓"}</td></tr></table>`;
+}
+
+/* ---------- A4 문서 생성 → PDF ---------- */
+const dateStr=`${Y} 년 ${M} 월 ${D} 일`;
+function sigImg(id){const u=pads[id].data();return u?`<img class="sigimg" src="${u}">`:"";}
+function buildA4(v, meta){
+  const contract=`<div class="a4 tight"><h1>세무대리 계약서</h1>${contractBody(v)}
+  <p class="center" style="margin:22px 0 14px;font-size:14px">${dateStr}</p>
+  <table>
+   <tr><th rowspan="4" class="center" style="width:70px">위임자<br>(갑)</th><th style="width:110px">사업자등록번호</th><td>${esc(v.bizno)}</td></tr>
+   <tr><th>사업장 주소</th><td>${esc(v.addr)}</td></tr>
+   <tr><th>상호</th><td>${esc(v.name)}</td></tr>
+   <tr><th>대표자</th><td class="sig">${esc(v.ceo)}　${sigImg("sig1")} (인)</td></tr>
+   <tr><th rowspan="4" class="center">수임자<br>(을)</th><th>사업자등록번호</th><td>${OFFICE.bizno}</td></tr>
+   <tr><th>사업장 주소</th><td>${OFFICE.addrContract}</td></tr>
+   <tr><th>상호</th><td>${OFFICE.name}</td></tr>
+   <tr><th>대표자</th><td>${OFFICE.ceoSp}　　(인)</td></tr>
+  </table>${stamp(meta)}</div>`;
+
+  const privacy=`<div class="a4 dense"><h1 class="sm">개인(세무ㆍ회계)정보 수집ㆍ이용ㆍ제공 동의서(수임 계약시)</h1>
+  <table>
+   <tr><th rowspan="3" class="center" style="width:80px">‘갑’ :<br>위임인</th><th style="width:150px">상 호</th><td>${esc(v.name)}</td></tr>
+   <tr><th>대표자 성명</th><td>${esc(v.ceo)}</td></tr>
+   <tr><th>사업자등록번호<br>(또는 주민등록번호)</th><td>${esc(v.bizno)}</td></tr>
+   <tr><th rowspan="3" class="center">‘을’:<br>수임인</th><th>세무사/세무법인 상호</th><td>${OFFICE.name}</td></tr>
+   <tr><th>세무사 성명</th><td>${OFFICE.ceo}</td></tr>
+   <tr><th>사업자등록번호</th><td>${OFFICE.bizno}</td></tr>
+  </table>
+  ${privacyBody(v,true)}
+  <p>▪ 본인은 개인정보 수집.이용.제공에 관한 설명을 자세히 들었으며, 본 동의서의 내용을 정확히 이해하였습니다.</p>
+  <p class="center" style="margin:14px 0">${dateStr}</p>
+  <p class="right">동의인 상호 : <span class="u">${esc(v.name)}</span></p>
+  <p class="right">대표자 성명 : <span class="u">${esc(v.ceo)}</span> ${sigImg("sig2")} (서명 또는 인)</p>
+  <p class="center" style="margin-top:16px;font-size:15px;font-weight:700">태경세무회계 귀중</p>${stamp(meta)}</div>`;
+
+  const cms=`<div class="a4 dense"><h1 class="sm">효성CMS 자동이체신청서</h1>
+  <p class="right small">금융기관 및 결제대행사(효성에프엠에스㈜) 제출용</p>
+  <p><b>◈ 수납업체 및 목적 (수납업체 기재란)</b></p>
+  <table>
+   <tr><th>수납업체</th><td>${OFFICE.name}</td><th>수납 목적</th><td>기장료 출금</td></tr>
+   <tr><th>대표자</th><td>${OFFICE.ceoSp}</td><th>사업자등록번호</th><td>${OFFICE.bizno}</td></tr>
+   <tr><th>주소</th><td colspan="3">${OFFICE.addrCms}</td></tr>
+  </table>
+  <p><b>◈ 자동이체 신청내용 (신청고객 기재란)</b></p>
+  <table>
+   <tr><th rowspan="2" class="center">신청정보</th><th>신 청 인</th><td>${esc(v.name)} (${esc(v.ceo)})</td><th>연 락 처</th><td>${esc(v.phone)}</td></tr>
+   <tr><th>납 부 금 액</th><td>매 월 <b>${won(v.amt)}</b> 원 (부가세 포함)</td><th>납 부 일</th><td>매월 ${["10","20","30"].map(d=>`${box(v.day===d)}${d}일`).join(" ")}</td></tr>
+   <tr><th rowspan="4" class="center">금융<br>거래정보</th><th>납부방법</th><td colspan="3">${box(true)} CMS(계좌자동결제)</td></tr>
+   <tr><th>결제사명(은행)</th><td>${esc(v.bank)}</td><th>결제자명(법인명)</th><td>${esc(v.holder)}</td></tr>
+   <tr><th>결제번호(계좌번호)</th><td>${esc(v.acct)}</td><th>생년월일<br>(법인: 사업자등록번호)</th><td>${esc(v.hbirth)}</td></tr>
+   <tr><th>결제자 휴대전화번호</th><td colspan="3">${esc(v.hphone)}</td></tr>
+  </table>
+  ${cmsBody(v,true)}
+  <p>신청인(예금주)은 신청정보, 금융거래정보 등 개인정보의 수집·이용 및 제 3자 제공에 동의하며 상기와 같이 효성CMS 자동이체를 신청합니다.</p>
+  <p class="right">${dateStr}</p>
+  <p class="right">신청인 : <span class="u">${esc(v.ceo)}</span> ${sigImg("sig3")} (인) 또는 서명</p>
+  ${v.samePayer?"":`<p class="right">결제인(예금주) : <span class="u">${esc(v.holder)}</span> ${sigImg("sig4")} (서명)</p>`}
+  ${cmsFootnotes}${stamp(meta)}</div>`;
+  return [contract, privacy, cms];
+}
+function stamp(m){return `<div class="stamp">전자서명 기록 · 제출일시 ${esc(m.ts)} (KST) · 문서번호 ${esc(m.id)} · 접속환경 ${esc(m.ua)}</div>`;}
+
+let lastPdf=null, lastName="";
+async function makePdf(v, meta){
+  const pages=buildA4(v,meta), host=$("#render");
+  const { jsPDF } = window.jspdf; const pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
+  let first=true;
+  for(const html of pages){
+    host.innerHTML=html; const el=host.firstElementChild;
+    await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const cv=await html2canvas(el,{scale:2,backgroundColor:"#fff",useCORS:true,logging:false});
+    const pxPerPage=Math.floor(cv.width*297/210); // A4 비율
+    if(cv.height<=pxPerPage*1.25){ // 한 장에 맞춤 (살짝 넘치면 축소)
+      const s=Math.min(1,pxPerPage/cv.height), w=210*s;
+      if(!first)pdf.addPage(); first=false;
+      pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",(210-w)/2,0,w,297*Math.min(1,cv.height/pxPerPage));
+      continue;
+    }
+    for(let y=0;y<cv.height;y+=pxPerPage){
+      const h=Math.min(pxPerPage,cv.height-y); if(h<40&&y>0)break;
+      const part=document.createElement("canvas");part.width=cv.width;part.height=pxPerPage;
+      const pc=part.getContext("2d");pc.fillStyle="#fff";pc.fillRect(0,0,part.width,part.height);pc.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+      if(!first)pdf.addPage(); first=false;
+      pdf.addImage(part.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);
+    }
+  }
+  host.innerHTML="";
+  return pdf;
+}
+
+$("#submit").onclick=async()=>{
+  const v=V(); const btn=$("#submit");
+  if($("#website").value){show(5);return;} // 봇 차단
+  btn.disabled=true; btn.textContent="문서 만드는 중…"; $("#err4").textContent="";
+  try{
+    const ts=new Date().toLocaleString("sv-SE",{timeZone:"Asia/Seoul"});
+    const id=ts.replace(/\D/g,"").slice(0,14)+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+    const meta={ts,id,ua:navigator.userAgent.slice(0,90)};
+    const pdf=await makePdf(v,meta);
+    lastPdf=pdf.output("blob");
+    lastName=`${v.name}_세무대리계약_${ts.slice(0,10)}.pdf`.replace(/[\\/:*?"<>|]/g,"");
+    if(CONFIG.ENDPOINT){
+      btn.textContent="전송 중…";
+      const b64=pdf.output("datauristring").split(",")[1];
+      const payload={id,ts,fileName:lastName,pdf:b64,ua:navigator.userAgent,
+        name:v.name,ceo:v.ceo,bizno:v.bizno,addr:v.addr,phone:v.phone,email:v.email,fee:v.fee,amt:v.amt,day:v.day,
+        bank:v.bank,holder:v.holder,acct:v.acct,hbirth:v.hbirth,hphone:v.hphone,samePayer:v.samePayer,
+        consent:{privacyCollect:v.p1,privacyProvide:v.p2,cmsCollect:v.m1,cmsUnique:v.m1u,cmsProvide:v.m2},memo:v.memo};
+      const res=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      const j=await res.json().catch(()=>({}));
+      if(!j.ok) throw new Error(j.error||"서버 응답 오류");
+    }
+    show(5);
+  }catch(err){
+    console.error(err);
+    $("#err4").textContent="제출 중 문제가 생겼습니다. 잠시 후 다시 시도하시거나 사무실(태경세무회계)로 연락해 주세요. ("+err.message+")";
+  }finally{btn.disabled=false;btn.textContent="제출하기";}
+};
+$("#dl").onclick=()=>{if(!lastPdf)return;const a=document.createElement("a");a.href=URL.createObjectURL(lastPdf);a.download=lastName;a.click();};
+
+if(params.get("admin")!=="1") show(0);
+</script>
+</body>
+</html>
